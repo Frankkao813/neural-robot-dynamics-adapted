@@ -1,0 +1,6 @@
+{
+  "test": "Matplotlib label rendering and position updates at three recorded poses; headless fallback",
+  "result": "passed",
+  "upload_sha256": "363109605d9edd75ce118904dbb832d221568cdfa3410bbabf369669ea375839",
+  "full_controller_rerun": false
+}

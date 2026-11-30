@@ -228,6 +228,15 @@ python run_rl.py --rl-cfg ./cfg/Anymal/anymal_forward.yaml --env-mode neural --n
 ## Implementation Details
 We implemented NeRD as a class of [Integrator](integrators/integrator_neural.py?ref_type=heads#L127) in Warp Sim, which shares the same [`simulate`](integrators/integrator_neural.py?ref_type=heads#L329) function interfaces as other default integrators such as Featherstone and XPBD integrators so that the specific integrator type is transparent to the environments implemented on top of it. The [`AbstractContactEnvironment`](envs/abstract_contact_environment.py#L190) is a wrapper around any existing robotic environment that pre-extract the contact pair lists for NeRD. [`NeuralEnvironment`](https://github.com/NVlabs/neural-robot-dynamics/blob/main/envs/neural_environment.py#L41) is a wrapper around `AbstractContactEnvironment` to construct the NeRD integrator and provide a unified view of different environments to top-level applications such as RL training and NeRD evaluators.
 
+## Online ANYmal-unicycle APF prototype
+
+The [prototype guide](docs/apf_prototype.md) documents the shared clock,
+coordinate conventions, APF equations, command limits, exact run commands,
+termination criteria, and measured CPU results. It includes a no-repulsion
+comparison and isolated signed-offset steering trials using the existing
+ANYmal policy. The first APF crossing trial increased clearance but missed
+ANYmal's goal; collision avoidance with reliable goal completion is unverified.
+
 ## Citation
 
 If you find our paper or code useful, please consider citing:

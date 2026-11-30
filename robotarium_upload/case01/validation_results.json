@@ -1,0 +1,16 @@
+{
+  "test": "Standalone case01_apf15.py, official local Robotarium simulator, standard initialization enabled",
+  "client_date": "2026-11-27",
+  "upload_sha256": "46dc3b206f50a7cb55212487369ac2cca3db8b0e4eec13c39237f6c3adccff3b",
+  "embedded_samples_exactly_match_source": true,
+  "result": "success",
+  "simulation_time_after_initialization_s": 34.452,
+  "rms_tracking_error_m": 0.004453291087417737,
+  "maximum_tracking_error_m": 0.019656611417565882,
+  "final_anymal_path_error_m": 0.0027271107674047114,
+  "final_unicycle_path_error_m": 0.0027789662850461055,
+  "minimum_sampled_center_separation_m": 0.32706561838736636,
+  "simulator_reported_errors_or_warnings": false,
+  "hardware_tested": false,
+  "portal_verifier_tested": false
+}

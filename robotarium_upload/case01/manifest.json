@@ -1,0 +1,10 @@
+{
+  "source_csv": "outputs\\apf_ten_scenarios_15deg\\01_offset_crossing\\apf.csv",
+  "source_sha256": "769c1dfe9cb79c5ec56a4fc13c55f31c32def6b25021177819e73a7e195b3176",
+  "upload_file": "case01_apf15.py",
+  "upload_sha256": "363109605d9edd75ce118904dbb832d221568cdfa3410bbabf369669ea375839",
+  "samples": 633,
+  "robots": 2,
+  "source_duration_s": 10.533333333333333,
+  "experiment": "Recorded case 1 path replay; not online APF"
+}

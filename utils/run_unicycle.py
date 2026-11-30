@@ -6,6 +6,7 @@ an Xvfb display in a batch job) to save an animation using FFmpeg.
 """
 
 import argparse
+from contextlib import ExitStack
 import faulthandler
 import os
 from pathlib import Path
@@ -39,6 +40,7 @@ if __name__ == "__main__":
     report_progress("Importing simulation environments")
 
 from envs.warp_sim_envs.env_unicycle import RenderMode, UnicycleEnvironment
+from utils.warp_cpu_render import cpu_opengl_buffers
 
 if __name__ == "__main__":
     report_progress("Imports complete")
@@ -94,8 +96,11 @@ def main():
         setup_renderer=False,
     )
     frame_folder = None
+    render_compat = ExitStack()
     try:
         report_progress("Environment ready")
+        if not args.headless and env.device.is_cpu:
+            render_compat.enter_context(cpu_opengl_buffers())
         # An elevated camera keeps the default 2 m radius circle in view.
         # Warp camera positions are in scaled renderer coordinates.
         env.opengl_render_settings = dict(
@@ -146,9 +151,12 @@ def main():
             encode_gif(frame_folder.name, args.export_video_path, 1.0 / env.frame_dt, ffmpeg)
             print(f"Saved {frame_count} frames to {args.export_video_path.resolve()}")
     finally:
-        env.close()
-        if frame_folder is not None:
-            frame_folder.cleanup()
+        try:
+            env.close()
+        finally:
+            render_compat.close()
+            if frame_folder is not None:
+                frame_folder.cleanup()
 
 
 if __name__ == "__main__":

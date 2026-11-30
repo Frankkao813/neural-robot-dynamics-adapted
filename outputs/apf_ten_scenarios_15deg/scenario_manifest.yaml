@@ -1,0 +1,64 @@
+# World (X,Z), metres. Initial headings point directly toward final goals.
+# All trials use the same seed and unmodified 15-degree controller settings.
+base_config: apf_offset_crossing_15deg.yaml
+scenarios:
+  - id: 01_offset_crossing
+    name: Offset crossing (+Z)
+    anymal_start: [0.0, 0.0]
+    anymal_goal: [8.0, 0.0]
+    unicycle_start: [3.6, -3.0]
+    unicycle_goal: [3.6, 4.0]
+  - id: 02_mirrored_crossing
+    name: Mirrored crossing (-Z)
+    anymal_start: [0.0, 1.0]
+    anymal_goal: [8.0, 1.0]
+    unicycle_start: [3.6, 4.0]
+    unicycle_goal: [3.6, -3.0]
+  - id: 03_rotated_crossing
+    name: Rotated crossing (ANYmal +Z)
+    anymal_start: [-1.0, -3.0]
+    anymal_goal: [-1.0, 5.0]
+    unicycle_start: [-4.0, 0.0]
+    unicycle_goal: [3.0, 0.0]
+  - id: 04_oblique_crossing
+    name: Oblique crossing (60 degrees)
+    anymal_start: [-2.0, 1.5]
+    anymal_goal: [6.0, 1.5]
+    unicycle_start: [-0.5, -1.5]
+    unicycle_goal: [3.5, 5.4282032303]
+  - id: 05_head_on
+    name: Direct head-on
+    anymal_start: [-4.0, 0.0]
+    anymal_goal: [4.0, 0.0]
+    unicycle_start: [4.0, 0.0]
+    unicycle_goal: [-4.0, 0.0]
+  - id: 06_offset_head_on
+    name: Offset head-on (1 m lanes)
+    anymal_start: [-4.0, -0.5]
+    anymal_goal: [4.0, -0.5]
+    unicycle_start: [4.0, 0.5]
+    unicycle_goal: [-4.0, 0.5]
+  - id: 07_overtaking
+    name: Unicycle approaching from behind
+    anymal_start: [1.0, -1.0]
+    anymal_goal: [9.0, -1.0]
+    unicycle_start: [-1.0, -0.3]
+    unicycle_goal: [7.0, -0.3]
+  - id: 08_parallel
+    name: Parallel travel (2 m lanes)
+    anymal_start: [-1.0, -2.0]
+    anymal_goal: [7.0, -2.0]
+    unicycle_start: [-1.0, 0.0]
+    unicycle_goal: [7.0, 0.0]
+  - id: 09_converging
+    name: Converging routes
+    anymal_start: [0.0, -3.0]
+    anymal_goal: [8.0, -1.5]
+    unicycle_start: [0.0, 1.0]
+    unicycle_goal: [8.0, -0.5]
+  - id: 10_diverging
+    name: Diverging routes
+    anymal_start: [0.0, -0.75]
+    anymal_goal: [7.0, -3.0]
+    unicycle_start: [0.0, 0.75]
+    unicycle_goal: [7.0, 3.0]

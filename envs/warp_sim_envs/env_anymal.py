@@ -482,6 +482,7 @@ class AnymalEnvironment(Environment):
 
         num_envs = kwargs.get("num_envs", self.num_envs)
         self.waypoints = None
+        self.moving_waypoint = False
         self.waypoint_tolerance = float(waypoint_tolerance)
         self.terminate_on_last_waypoint = terminate_on_last_waypoint
         self.startup_heading_hold_seconds = float(startup_heading_hold_seconds)
@@ -554,6 +555,21 @@ class AnymalEnvironment(Environment):
             dtype=wp.quat,
             device=self.device,
         )
+
+    def set_moving_waypoint(self, position):
+        """Set one world (X, Z) steering target without restarting startup ramp.
+
+        This target never completes a route. Its owner tracks final goals.
+        Call before compute_observations; only single-environment playback is
+        supported. Reset still resets heading initialization as usual.
+        """
+        target = np.asarray(position, dtype=np.float64)
+        if self.num_envs != 1 or target.shape != (2,) or not np.isfinite(target).all():
+            raise ValueError("Moving waypoint requires one finite world (X, Z) pair and num_envs=1.")
+        if not self.moving_waypoint and self.waypoints is not None:
+            raise ValueError("Moving waypoints cannot replace an active static route.")
+        self.moving_waypoint = True
+        self.waypoints = self._format_waypoints([target])
 
     # @staticmethod
     # def _wrap_to_pi(angle):
@@ -673,7 +689,7 @@ class AnymalEnvironment(Environment):
                 delta_x = float(target[0] - pos_x)
                 delta_z = float(target[2] - pos_z)
                 distance = math.hypot(delta_x, delta_z)
-                if distance > self.waypoint_tolerance:
+                if self.moving_waypoint or distance > self.waypoint_tolerance:
                     break
                 if waypoint_id == len(self.waypoints) - 1:
                     self.completed_waypoint_route[env_id] = True
@@ -720,7 +736,10 @@ class AnymalEnvironment(Environment):
                         1.0, max(0.0, ramp_elapsed / self.startup_heading_ramp_seconds)
                     )
                     initial_yaw = float(self.initial_heading_yaws[env_id])
-                    desired_yaw = initial_yaw + ramp_fraction * (desired_yaw - initial_yaw)
+                    yaw_delta = desired_yaw - initial_yaw
+                    if self.moving_waypoint:
+                        yaw_delta = math.atan2(math.sin(yaw_delta), math.cos(yaw_delta))
+                    desired_yaw = initial_yaw + ramp_fraction * yaw_delta
             if not np.isclose(self.heading_yaws[env_id], desired_yaw):
                 self.heading_yaws[env_id] = desired_yaw
                 heading_changed = True

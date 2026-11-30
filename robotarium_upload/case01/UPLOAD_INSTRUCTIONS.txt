@@ -1,0 +1,85 @@
+CASE 1: APF CROSSING TRAJECTORY REPLAY
+
+Upload file: case01_apf15.py
+Language: Python
+Number of robots: 2
+Command-line arguments: none
+Supplemental data files: none (all 633 samples are embedded)
+Suggested experiment time allowance: 120 seconds, including initialization.
+
+At https://www.robotarium.gatech.edu/, sign in with an approved account,
+create an experiment, and upload case01_apf15.py as the main Python file.
+Use the portal's verification process before submitting the experiment.
+Suggested title: APF Crossing Trajectory Replay - ANYmal and Unicycle, Case 1
+The manifest, validation logs, and this text file do not need to be uploaded.
+
+WHAT THIS TEST DOES
+Robot ID 0 tracks the recorded ANYmal planar trajectory.
+Robot ID 1 tracks the recorded unicycle planar trajectory.
+The visible simulator marks ID 0 with a blue ring and "ANYmal path (ID 0)"
+and ID 1 with an orange ring and "Unicycle path (ID 1)". Labels follow measured
+positions. These are plot annotations, not physical robot markings. Display
+of these annotations in the remote hardware video has not been verified.
+The recording is case 01_offset_crossing from the 15-degree APF scenario suite.
+The 15-degree limit generated ANYmal's original moving waypoints in Warp.
+The Robotarium replay uses wheeled-robot position tracking and barrier filters;
+it does not execute online APF, the ANYmal policy, or a 15-degree steering limit.
+This experiment tests how two physical wheeled robots track the recorded paths.
+It does not validate ANYmal's physical gait or robot footprints.
+
+COORDINATES AND TIMING
+Warp ground coordinates (X,Z) map to Robotarium (x,y) in meters:
+  x = 0.2404590807392205 * (X - 3.7550339698791505)
+  y = 0.2404590807392205 * (Z - 0.3269693851470947)
+The script computes this common center and scale directly from the samples.
+Headings are radians counterclockwise from Robotarium +x toward +y.
+
+ID 0 initial pose: x=-0.90293202, y=-0.07862276, heading=0
+ID 1 initial pose: x=-0.03727935, y=-0.80000000, heading=1.57079627
+ID 0 target endpoint: x=0.90293202, y=-0.06776776
+ID 1 target endpoint: x=0.04670679, y=0.80000000
+Endpoints are the recorded arrival positions, not the nominal Warp goal centers.
+
+Original recording: 10.533333 seconds.
+Replay reference: 34.432557 seconds after standard Robotarium initialization.
+Both robots use one speed factor: 0.305912024 source seconds per replay second.
+Maximum settling allowance: 10 seconds beyond the reference.
+Success: after the reference ends, both endpoint errors are at most 0.03 m.
+Timeout raises an error; cleanup sends zero velocity commands.
+
+CONTROLLER SETTINGS
+Position feedback gain: 2.0 per second, with reference velocity feedforward.
+Planar command speed cap: 0.15 m/s.
+Robotarium boundary/collision barrier: safety_radius=0.15 m,
+projection_distance=0.05 m, arena [-1.6,1.6] x [-1.0,1.0] m.
+Every command also respects 95 percent of the simulator wheel-speed limit.
+Reference center separation is at least 0.3283 m after scaling.
+Physical robot sizes are not scaled with the paths.
+
+LOCAL PREVIEW IN THIS REPOSITORY (POWERSHELL)
+From the neural-robot-dynamics directory:
+  & .\.venv-robotarium\Scripts\python.exe .\robotarium_upload\case01\case01_apf15.py
+
+Local headless check without real-time pacing:
+  & .\.venv-robotarium\Scripts\python.exe .\robotarium_upload\case01\case01_apf15.py --headless --fast
+
+Optional local CSV recording (choose a new filename each time):
+  & .\.venv-robotarium\Scripts\python.exe .\robotarium_upload\case01\case01_apf15.py --headless --fast --log .\robotarium_upload\case01\my_tracking.csv
+
+The upload's defaults require no arguments and write no files.
+Standard Robotarium initialization remains enabled in all modes.
+Only NumPy and the official Robotarium package and its dependencies are needed.
+Physical execution and acceptance by the upload verifier remain unverified.
+
+LOCAL VALIDATION (2026-11-27)
+Tested the standalone file from its own directory with --headless --fast,
+including the standard simulator initialization. Both recorded endpoints
+were reached. RMS tracking error: 0.0045 m; maximum: 0.0197 m.
+Final errors: ANYmal-path robot 0.0027 m, unicycle-path robot 0.0028 m.
+The official local simulator reported no errors or warnings.
+See validation_results.json, validation_console.txt, and validation_tracking.csv
+for the measured results. This is local simulator evidence, not a hardware run.
+Those full-run results refer to the script before the visualization-only labels
+were added (the recorded SHA256 identifies that version). Label rendering,
+position updates, and headless fallback were checked separately; see
+label_validation.json and role_labels_preview.png. Control logic is unchanged.

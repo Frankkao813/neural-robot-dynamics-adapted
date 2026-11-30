@@ -1,0 +1,17 @@
+Robotarium IDs: 0=recorded ANYmal path, 1=recorded unicycle path
+Spatial scale=0.240459081; speed factor=0.305912024
+Minimum reference center separation=0.3283 m
+Initial [x,y,theta] poses (columns are robot IDs):
+[[-0.90293202 -0.03727935]
+ [-0.07862276 -0.8       ]
+ [-0.          1.57079627]]
+Source duration=10.533 s; replay=34.433 s; maximum post-initialization duration=44.433 s
+Initializing 2 robots to initial conditions...
+At initial conditions... Starting Experiment
+Tracking error: RMS 0.0045 m; peak 0.0197 m.
+Final position error: anymal=0.0027 m, unicycle=0.0028 m
+Your simulation took approximately 46.27 real seconds to execute.
+
+No errors or warnings in your simulation!  Your script will run on the Robotarium!
+
+CASE01_RESULT: SUCCESS - both recorded endpoints reached within 0.03 m
