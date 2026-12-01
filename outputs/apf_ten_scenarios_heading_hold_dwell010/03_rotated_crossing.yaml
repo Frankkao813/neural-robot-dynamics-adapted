@@ -1,0 +1,49 @@
+seed: 0
+scenario:
+  anymal_pose:
+  - -1.0
+  - -3.0
+  - 1.5707963267948966
+  anymal_goal:
+  - -1.0
+  - 5.0
+  unicycle_pose:
+  - -4.0
+  - 0.0
+  - 0.0
+  unicycle_goal:
+  - 3.0
+  - 0.0
+anymal:
+  startup_heading_hold_seconds: 0.5
+  startup_heading_ramp_seconds: 1.0
+navigation:
+  interval: 0.1
+  attraction:
+  - 1.0
+  - 1.0
+  repulsion:
+  - 1.0
+  - 1.0
+  radii:
+  - 0.6
+  - 0.25
+  safety_margin: 0.2
+  activation_clearance: 2.0
+  distance_epsilon: 0.05
+  vector_epsilon: 1.0e-08
+  repulsion_cap: 20.0
+  lookahead: 1.0
+  heading_limit_degrees: 15.0
+  offset_degrees: 10.0
+  max_speed: 1.0
+  max_turn_rate: 1.5
+  speed_gain: 1.0
+  turn_gain: 2.0
+  goal_tolerance: 0.5
+  timeout: 20.0
+  heading_hold: true
+  heading_tolerance_degrees: 3.0
+  heading_yaw_rate_degrees: 5.0
+  heading_settle_seconds: 0.1
+  heading_timeout_seconds: 5.0

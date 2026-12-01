@@ -32,7 +32,7 @@ def plot_trials(paths, output):
             ax.plot(d[robot + "_x"], d[robot + "_z"], color=color, label=robot)
             ax.scatter(d[robot + "_x"][0], d[robot + "_z"][0], color=color, marker="o")
             ax.scatter(d[robot + "_x"][-1], d[robot + "_z"][-1], color=color, marker="x")
-            if "scenario" in metadata and name != "constant-offset":
+            if "scenario" in metadata and name not in ("constant-offset", "fixed-offset"):
                 goal = metadata["scenario"][robot + "_goal"]
                 ax.scatter(*goal, color=color, marker="*", s=130, label=robot + " final goal")
         ax.set(title=f"{name}: {rows[-1]['termination']}", xlabel="X (m)", ylabel="Z (m)")
@@ -67,7 +67,7 @@ def plot_trials(paths, output):
         t, actual = d["time"], np.unwrap(d["anymal_heading"])
         axes[0, j].plot(t, np.degrees(actual), label="actual body +X")
         for key, label in (("anymal_desired_heading", "APF desired / offset requested"),
-                           ("anymal_command_heading", "clipped waypoint bearing at update"),
+                           ("anymal_command_heading", "accepted heading command"),
                            ("anymal_policy_reference", "policy reference (includes startup ramp)")):
             angle = d[key]
             aligned = actual + np.arctan2(np.sin(angle - actual), np.cos(angle - actual))
@@ -75,14 +75,40 @@ def plot_trials(paths, output):
         mask = d["nav_update"].astype(bool)
         axes[1, j].plot(t[mask], np.degrees(d["anymal_requested_error"][mask]), label="requested error")
         axes[1, j].plot(t[mask], np.degrees(d["anymal_clipped_error"][mask]), label="clipped error")
+        if "anymal_heading_error" in d:
+            axes[1, j].plot(t, np.degrees(d["anymal_heading_error"]), label="policy reference - actual")
         axes[0, j].set(title=name, ylabel="World heading (degrees)")
-        axes[1, j].set(xlabel="Simulation time (s)", ylabel="Error at navigation update (degrees)")
+        axes[1, j].set(xlabel="Simulation time (s)", ylabel="Heading error (degrees)")
         for ax in axes[:, j]:
             ax.legend(fontsize=8)
             ax.grid(alpha=0.3)
     fig.tight_layout()
     fig.savefig(output / "anymal_heading.png", dpi=160)
     plt.close(fig)
+
+    if all("anymal_yaw_rate" in d for _, _, d in trials):
+        fig, axes = plt.subplots(3, len(trials), figsize=(8 * len(trials), 9), squeeze=False)
+        for j, (name, _, d) in enumerate(trials):
+            t = d["time"]
+            axes[0, j].plot(t, np.degrees(d["anymal_held_error"]), label="held heading - actual")
+            axes[1, j].plot(t, np.degrees(d["anymal_yaw_rate"]), label="measured heading rate")
+            axes[2, j].plot(t, np.degrees(d["anymal_body_tilt"]), label="body up tilt")
+            metadata_path = Path(paths[j]).with_suffix(".json")
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8")) if metadata_path.exists() else {}
+            config = metadata.get("navigation", {})
+            for index, key in ((0, "heading_tolerance_degrees"), (1, "heading_yaw_rate_degrees")):
+                if d["anymal_heading_hold"][0] and key in config:
+                    for sign in (-1, 1):
+                        axes[index, j].axhline(sign * config[key], color="gray", linestyle=":")
+            axes[0, j].set(title=name, ylabel="Held error (degrees)")
+            axes[1, j].set(ylabel="Yaw rate (degrees/s)")
+            axes[2, j].set(ylabel="Tilt (degrees)", xlabel="Simulation time (s)")
+            for ax in axes[:, j]:
+                ax.grid(alpha=0.3)
+                ax.legend(fontsize=8)
+        fig.tight_layout()
+        fig.savefig(output / "anymal_settling.png", dpi=160)
+        plt.close(fig)
 
 
 if __name__ == "__main__":

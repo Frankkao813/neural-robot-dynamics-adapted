@@ -1,0 +1,21 @@
+Ten APF cases: shortened settling dwell
+Only changed setting: heading_settle_seconds 0.25 -> 0.10.
+Same scenarios, seed, policy, 15 deg turn limit, 3 deg error, 5 deg/s yaw rate and 5 s settle timeout.
+
+original_apf: {'goals_reached': 5, 'fall': 4, 'timeout': 1}
+dwell_025: {'heading_settle_timeout': 9, 'footprint_overlap': 1}
+dwell_010: {'fall': 2, 'goals_reached': 6, 'heading_settle_timeout': 1, 'footprint_overlap': 1}
+
+Case                      Original APF          Dwell 0.25 s             Dwell 0.10 s             End(s)  Accepted
+01_offset_crossing        goals_reached         heading_settle_timeout   fall                      8.400         4
+02_mirrored_crossing      fall                  heading_settle_timeout   goals_reached            10.433         5
+03_rotated_crossing       goals_reached         heading_settle_timeout   heading_settle_timeout   11.300         4
+04_oblique_crossing       fall                  heading_settle_timeout   fall                     10.733         6
+05_head_on                fall                  footprint_overlap        footprint_overlap         4.583         3
+06_offset_head_on         fall                  heading_settle_timeout   goals_reached             9.750         5
+07_overtaking             goals_reached         heading_settle_timeout   goals_reached             9.950         8
+08_parallel               goals_reached         heading_settle_timeout   goals_reached             9.000        10
+09_converging             timeout               heading_settle_timeout   goals_reached             9.683         6
+10_diverging              goals_reached         heading_settle_timeout   goals_reached             9.050         5
+
+Each case is one deterministic seed-0 run. Timeout is not success; footprint overlap is an estimated planar collision criterion.

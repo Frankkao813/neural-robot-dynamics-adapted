@@ -518,6 +518,7 @@ class AnymalEnvironment(Environment):
         if waypoints is not None:
             self.waypoints = self._format_waypoints(waypoints)
         self.heading_yaws = np.asarray(heading_yaws, dtype=np.float32)
+        self.moving_heading_yaw = None
         self.initial_heading_yaws = self.heading_yaws.copy()
         # self.waypoint_heading_stage_start_yaws = self.heading_yaws.copy()
         # self.waypoint_heading_stage_target_yaws = self.heading_yaws.copy()
@@ -556,19 +557,25 @@ class AnymalEnvironment(Environment):
             device=self.device,
         )
 
-    def set_moving_waypoint(self, position):
+    def set_moving_waypoint(self, position, heading_yaw=None):
         """Set one world (X, Z) steering target without restarting startup ramp.
 
         This target never completes a route. Its owner tracks final goals.
         Call before compute_observations; only single-environment playback is
         supported. Reset still resets heading initialization as usual.
+        Optional heading_yaw is an absolute world +Y yaw, held independently
+        of waypoint bearing. Startup hold/ramp still applies. Omitting it
+        restores ordinary position-based steering.
         """
         target = np.asarray(position, dtype=np.float64)
         if self.num_envs != 1 or target.shape != (2,) or not np.isfinite(target).all():
             raise ValueError("Moving waypoint requires one finite world (X, Z) pair and num_envs=1.")
         if not self.moving_waypoint and self.waypoints is not None:
             raise ValueError("Moving waypoints cannot replace an active static route.")
+        if heading_yaw is not None and not math.isfinite(heading_yaw):
+            raise ValueError("Moving heading must be finite")
         self.moving_waypoint = True
+        self.moving_heading_yaw = heading_yaw
         self.waypoints = self._format_waypoints([target])
 
     # @staticmethod
@@ -640,6 +647,7 @@ class AnymalEnvironment(Environment):
         if self.waypoints is None:
             return
         if env_ids is None:
+            self.moving_heading_yaw = None
             self.current_waypoint_ids.fill(0)
             self.completed_waypoint_route.fill(False)
             self.waypoint_start_times.fill(-1.0)
@@ -655,6 +663,7 @@ class AnymalEnvironment(Environment):
         env_mask = np.asarray(env_ids.numpy(), dtype=bool)
         if not env_mask.any():
             return
+        self.moving_heading_yaw = None
         self.current_waypoint_ids[env_mask] = 0
         self.completed_waypoint_route[env_mask] = False
         self.waypoint_start_times[env_mask] = -1.0
@@ -710,6 +719,8 @@ class AnymalEnvironment(Environment):
             delta_x = float(target[0] - pos_x)
             delta_z = float(target[2] - pos_z)
             desired_yaw = -math.atan2(delta_z, delta_x)
+            if self.moving_waypoint and self.moving_heading_yaw is not None:
+                desired_yaw = self.moving_heading_yaw
 
             # Keep the reset heading while the gait settles, then blend into
             # WP0's bearing. This prevents an instantaneous steering request

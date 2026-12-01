@@ -6,8 +6,8 @@ import unittest
 
 import numpy as np
 
-from utils.apf_navigation import (NavigationConfig, anymal_command, apf_vectors,
-                                  body_heading, interval_frames, unicycle_command, wrap)
+from utils.apf_navigation import (HeadingHold, NavigationConfig, anymal_command, apf_vectors,
+                                  body_heading, body_tilt, interval_frames, unicycle_command, wrap)
 
 
 class NavigationTests(unittest.TestCase):
@@ -133,6 +133,49 @@ class PolicyIntegrationTests(unittest.TestCase):
         finally:
             sim.close()
 
+    def test_fixed_heading_reaches_policy_despite_translation_and_navigation_updates(self):
+        sim = self.make_sim(NavigationConfig(timeout=0.4), mode="fixed-offset", alone=True)
+        try:
+            while not sim.step():
+                pass
+            rows = [r for r in sim.rows if r["policy_update"] and r["time"] >= 0.15]
+            self.assertGreater(len(rows), 2)
+            for r in rows:
+                self.assertAlmostEqual(r["anymal_policy_reference"], math.radians(10), places=6)
+                self.assertEqual(r["anymal_heading_accept_count"], 1)
+            self.assertGreater(np.linalg.norm(sim.snapshot["positions"][0]), 0.001)
+            self.assertTrue(np.isfinite(sim.rows[-1]["anymal_yaw_rate"]))
+            # Explicit heading override can be cleared, and reset cannot retain it.
+            env = sim.anymal.env
+            env.set_moving_waypoint(sim.snapshot["positions"][0] + [0, 2])
+            sim.anymal.compute_observations(sim.obs, sim.episode_step, sim.horizon)
+            self.assertAlmostEqual(float(env.heading_yaws[0]), -math.pi / 2, places=5)
+            env.set_moving_waypoint([2, 2], heading_yaw=0.2)
+            sim.anymal.reset()
+            self.assertIsNone(env.moving_heading_yaw)
+        finally:
+            sim.close()
+
+    def test_hold_timeout_is_monitored_between_policy_updates(self):
+        from unittest.mock import patch
+        cfg = NavigationConfig(heading_hold=True, heading_settle_seconds=0.02,
+                               heading_timeout_seconds=0.11, timeout=1)
+        sim = self.make_sim(cfg, mode="constant-offset", alone=True)
+        original = sim.read_snapshot
+        def unsettled():
+            snapshot = original()
+            snapshot["yaw_rate"] = 1.0
+            return snapshot
+        try:
+            with patch.object(sim, "read_snapshot", side_effect=unsettled):
+                while not sim.step():
+                    pass
+            self.assertEqual(sim.reason, "heading_settle_timeout")
+            self.assertAlmostEqual(sim.elapsed, 16 / 60)
+            self.assertEqual(sim.rows[-1]["anymal_heading_accept_count"], 1)
+        finally:
+            sim.close()
+
     def test_collision_monitor_interrupts_repeated_action_between_navigation_updates(self):
         from unittest.mock import patch
         sim = self.make_sim()
@@ -152,6 +195,53 @@ class PolicyIntegrationTests(unittest.TestCase):
             self.assertEqual(len(sim.rows), 3)
         finally:
             sim.close()
+
+
+class HeadingHoldTests(unittest.TestCase):
+    def setUp(self):
+        self.cfg = NavigationConfig(heading_hold=True, heading_settle_seconds=0.2,
+                                    heading_timeout_seconds=1.0)
+
+    def test_wrap_dwell_yaw_rate_and_latest_request(self):
+        hold = HeadingHold(self.cfg)
+        hold.accept(math.radians(179), 0)
+        self.assertFalse(hold.accept(0.5, 0.1))
+        hold.observe(0.1, math.radians(-179), 0)
+        hold.observe(0.2, math.radians(-179), 0.2)  # Passing through is not settled.
+        self.assertIsNone(hold.stable_since)
+        hold.observe(0.3, math.radians(-179), 0)
+        hold.observe(0.49, math.radians(-179), 0)
+        self.assertFalse(hold.ready)
+        hold.observe(0.5, math.radians(-179), 0)
+        self.assertTrue(hold.ready)
+        self.assertTrue(hold.accept(-0.7, 0.5))
+        self.assertAlmostEqual(hold.target, -0.7)  # No replay of the rejected 0.5 request.
+        self.assertEqual(hold.accepted_count, 2)
+        self.assertFalse(hold.ready)
+
+    def test_error_excursion_resets_dwell_and_startup_excludes_timeout(self):
+        hold = HeadingHold(self.cfg, startup_seconds=1.5)
+        hold.accept(0.1, 0)
+        hold.observe(1.4, 0.1, 0)
+        self.assertIsNone(hold.stable_since)
+        self.assertFalse(hold.timed_out)
+        hold.observe(1.5, 0.1, 0)
+        hold.observe(1.6, 0.3, 0)
+        hold.observe(1.7, 0.1, 0)
+        self.assertFalse(hold.ready)
+        hold.observe(2.5, 0.3, 0)
+        self.assertTrue(hold.timed_out)
+
+    def test_tilt_accounts_for_urdf_import_rotation(self):
+        self.assertAlmostEqual(body_tilt([0, 0, 0, -math.sqrt(0.5), 0, 0, math.sqrt(0.5)]), 0)
+        self.assertAlmostEqual(body_tilt([0, 0, 0, 0, 0, 0, 1]), math.pi / 2)
+
+    def test_invalid_settling_settings(self):
+        for kwargs in ({"heading_hold": 1}, {"heading_settle_seconds": 0},
+                       {"heading_yaw_rate_degrees": -1}, {"heading_tolerance_degrees": 10},
+                       {"heading_timeout_seconds": 0.1}):
+            with self.assertRaises(ValueError):
+                replace(self.cfg, **kwargs)
 
 
 if __name__ == "__main__":

@@ -19,6 +19,12 @@ def body_heading(transform):
     return math.atan2(z, x)
 
 
+def body_tilt(transform):
+    """Angle between ANYmal local +Z up and world +Y (radians)."""
+    qx, qy, qz, qw = transform[3:7]
+    return math.acos(float(np.clip(2 * (qy * qz - qw * qx), -1, 1)))
+
+
 @dataclass(frozen=True)
 class NavigationConfig:
     interval: float = 0.1
@@ -33,6 +39,11 @@ class NavigationConfig:
     lookahead: float = 1.0
     heading_limit_degrees: float = 10.0
     offset_degrees: float = 10.0
+    heading_hold: bool = False
+    heading_tolerance_degrees: float = 3.0
+    heading_yaw_rate_degrees: float = 5.0
+    heading_settle_seconds: float = 0.25
+    heading_timeout_seconds: float = 5.0
     max_speed: float = 1.0
     max_turn_rate: float = 1.5
     speed_gain: float = 1.0
@@ -52,13 +63,61 @@ class NavigationConfig:
             raise ValueError("APF gains and margin must be nonnegative")
         for name in ("interval", "distance_epsilon", "vector_epsilon", "repulsion_cap",
                      "lookahead", "max_speed", "max_turn_rate", "speed_gain", "turn_gain",
-                     "goal_tolerance", "timeout"):
+                     "goal_tolerance", "timeout", "heading_tolerance_degrees",
+                     "heading_yaw_rate_degrees", "heading_settle_seconds", "heading_timeout_seconds"):
             if getattr(self, name) <= 0:
                 raise ValueError(f"{name} must be positive")
         if min(self.radii) <= 0 or self.activation_clearance <= self.safety_margin + self.distance_epsilon:
             raise ValueError("Positive radii and activation_clearance > margin + epsilon required")
         if not 0 < self.heading_limit_degrees <= 180 or abs(self.offset_degrees) > self.heading_limit_degrees:
             raise ValueError("Heading limit must be in (0,180], and contain the constant offset")
+        if not isinstance(self.heading_hold, bool):
+            raise ValueError("heading_hold must be a boolean")
+        if self.heading_hold and self.heading_tolerance_degrees >= self.heading_limit_degrees:
+            raise ValueError("Heading tolerance must be smaller than the heading step limit")
+        if self.heading_timeout_seconds <= self.heading_settle_seconds:
+            raise ValueError("Heading timeout must exceed the settling duration")
+
+
+class HeadingHold:
+    """Latch absolute headings; assess uninterrupted settling at every frame."""
+
+    def __init__(self, cfg, startup_seconds=0.0):
+        self.cfg = cfg
+        self.startup_seconds = startup_seconds
+        self.target = None
+        self.started_at = None
+        self.stable_since = None
+        self.ready = False
+        self.settled_once = False
+        self.timed_out = False
+        self.accepted_count = 0
+
+    def accept(self, candidate, time):
+        if self.target is not None and not self.ready:
+            return False
+        self.target = wrap(candidate)
+        self.started_at = max(time, self.startup_seconds)
+        self.stable_since = None
+        self.ready = self.settled_once = self.timed_out = False
+        self.accepted_count += 1
+        return True
+
+    def observe(self, time, heading, yaw_rate):
+        if self.target is None or time < self.started_at:
+            return
+        stable = (abs(wrap(self.target - heading)) <= math.radians(self.cfg.heading_tolerance_degrees)
+                  and math.isfinite(yaw_rate)
+                  and abs(yaw_rate) <= math.radians(self.cfg.heading_yaw_rate_degrees))
+        if not stable:
+            self.stable_since = None
+        elif self.stable_since is None:
+            self.stable_since = time
+        self.ready = (self.stable_since is not None
+                      and time - self.stable_since + 1e-9 >= self.cfg.heading_settle_seconds)
+        self.settled_once |= self.ready
+        self.timed_out = (not self.ready
+                          and time - self.started_at + 1e-9 >= self.cfg.heading_timeout_seconds)
 
 
 def apf_vectors(positions, goals, cfg, repel=True, other_active=True):
@@ -90,7 +149,7 @@ def apf_vectors(positions, goals, cfg, repel=True, other_active=True):
 
 def anymal_command(position, heading, vector, cfg, mode="apf"):
     zero = np.linalg.norm(vector) <= cfg.vector_epsilon
-    if mode == "constant-offset":
+    if mode in ("constant-offset", "fixed-offset"):
         requested = math.radians(cfg.offset_degrees)
         desired = wrap(heading + requested)
         zero = False

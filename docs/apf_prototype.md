@@ -138,7 +138,7 @@ JSON records the complete configuration, seed, policy path, timing and outcome.
 
 Trial termination checks run after **every paired frame**, not at the 10 Hz
 navigation rate. Priority when simultaneous: invalid state, overlap, fall,
-goals, timeout. Initial overlap/low torso/undefined heading is checked before
+goals, heading-settle timeout (when enabled), trial timeout. Initial overlap/low torso/undefined heading is checked before
 any command. Definitions:
 
 - **Collision criterion:** estimated circular footprints touch/overlap,
@@ -203,6 +203,89 @@ validated here. Runs are headless and automatically produce `trajectories.png`,
 `clearance.png`, and `anymal_heading.png`, along with per-mode CSV/JSON files.
 The first attempt inside the desktop sandbox failed on Warp kernel-cache
 permissions; the successful runs used approved access to the existing cache.
+
+## Heading-hold experiment
+
+Enable `--heading-hold` (or `navigation.heading_hold: true` in YAML) to latch
+each accepted **absolute heading** until ANYmal catches up. The default remains
+the original continuously refreshed waypoint behavior; `--no-heading-hold`
+overrides YAML for a baseline. The optional absolute heading passed through
+`set_moving_waypoint(..., heading_yaw=...)` prevents translation from changing
+the policy reference. Its sign follows the existing world +Y yaw convention.
+The existing startup hold/ramp still runs, and settling/timeout timing begins
+after startup completes. The environment clears the heading override on reset
+or when a moving waypoint is supplied without an explicit heading.
+
+The provisional defaults are wrapped heading error <= 3 degrees and absolute
+measured yaw rate <= 5 degrees/s, continuously for 0.25 s. Every shared frame
+checks both conditions; either violation resets the dwell timer. The rate is
+the wrapped difference of successive measured planar body headings divided
+by frame dt. At the next navigation update after settling, the latest APF
+request supplies the next bounded step. Requests received while holding are
+not queued. Collision/fall monitoring and the other robot's navigation remain
+active. Tilt is measured from ANYmal's local +Z up axis relative to world +Y
+and logged, but does not gate acceptance.
+
+A turn that has not settled after 5 s (excluding startup) terminates with
+`heading_settle_timeout`; it does not force another turn. These thresholds
+are experiment parameters, not calibrated stability limits. Override with
+`--heading-tolerance-degrees`, `--heading-yaw-rate-degrees` (degrees/s),
+`--heading-settle-seconds`, and `--heading-timeout-seconds`, or the corresponding
+underscored YAML keys. A global trial timeout can still end a trial earlier.
+
+`--mode fixed-offset --alone` always holds one absolute target, equal to the
+initial measured heading plus `--offset-degrees`. It never advances to another
+target, even after settling. It continues logging until the overall timeout
+or an existing failure condition; the per-turn timeout only applies until
+that single turn first settles. In contrast, `constant-offset --heading-hold`
+executes successive offset steps, each gated by settling.
+
+Run the first comparison from the repository directory using the same YAML,
+seed, policy and initial state (each output directory must be new):
+
+```powershell
+$apfPython = 'C:\Users\USER\miniconda3\envs\nerd\python.exe'
+# One fixed +10-degree target versus the original refreshed +10-degree offset.
+& $apfPython utils/run_apf.py --mode fixed-offset --alone --timeout 10 --output outputs/heading_fixed_plus10
+& $apfPython utils/run_apf.py --mode constant-offset --alone --no-heading-hold --timeout 10 --output outputs/heading_refreshed_plus10
+# Successive turns gated by settling; repeat with --offset-degrees -10.
+& $apfPython utils/run_apf.py --mode constant-offset --alone --heading-hold --timeout 10 --output outputs/heading_gated_plus10
+# Then test the gate in the two-robot navigation scenario.
+& $apfPython utils/run_apf.py --heading-hold --compare --output outputs/apf_heading_hold
+```
+
+CSV additions include `anymal_held_heading`, wrapped `anymal_held_error`,
+`anymal_heading_error` against the reference actually used by the policy,
+`anymal_yaw_rate`, `anymal_body_tilt`, the accepted-command count, current-stage
+settled/ever-settled flags, stable duration, and hold duration after startup.
+Angles/rates in CSV are radians/radians per second. The first measured rate
+is NaN because there is no previous frame. APF desired/requested/clipped fields
+continue to describe the latest candidate, while `anymal_command_heading`
+describes the accepted target. `anymal_settling.png` plots held error, yaw rate,
+and tilt; `anymal_heading.png` also shows actual policy tracking error.
+
+Compare falls, settling times, tracking error and progress before choosing
+thresholds. A hold may reduce turn transients while delaying avoidance; this
+experiment does not add an ANYmal stopping command or establish safe avoidance.
+
+Implementation validation: all 35 tests in `tests.test_apf`,
+`tests.test_two_robots`, and `tests.test_unicycle` passed on CPU. They include
+fixed policy-reference tracking during translation, reset/override clearing,
+wrapped error and interrupted dwell, startup timing, and per-frame timeout
+interruption. A seed-0 +10-degree fixed-offset rollout in
+`outputs/heading_hold_validation/` first satisfied the settling criteria at
+2.067 s and completed the 10 s observation window without falling. The policy
+reference remained 10 degrees after the 1.5 s startup; final measured heading
+was 11.106 degrees. This validates the fixed-reference experiment for this
+one rollout, not general turning or avoidance performance.
+
+The successive +10-degree trial in `outputs/heading_gated_validation/`
+accepted its second heading (19.543 degrees) at 2.1 s, then ended with
+`heading_settle_timeout` at 7.1 s without a fall. Final error was -2.014 degrees,
+but the longest second-stage interval satisfying both error and rate bounds
+was only 0.217 s. Repeated measured yaw-rate excursions interrupted the 0.25 s
+dwell. The provisional thresholds were left unchanged; this result highlights
+the need to calibrate the settling criterion against walking-gait oscillation.
 
 ## Recorded CPU results
 

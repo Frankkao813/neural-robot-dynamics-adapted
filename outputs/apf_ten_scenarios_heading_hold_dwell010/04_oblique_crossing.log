@@ -1,0 +1,75 @@
+[two robots +87.2s] Creating ANYmal with ground-truth dynamics
+[96m [NeuralEnvironment] Creating abstract contact environment: AnymalJointPositionControl. [0m
+Creating 1 environments:   0%|          | 0/1 [00:00<?, ?it/s]Creating 1 environments: 100%|██████████| 1/1 [00:00<00:00, 24.11it/s]
+[91m [NeuralEnvironment] Created a DUMMY Neural Integrator. [0m
+[two robots +96.3s] Creating unicycle
+Creating 1 environments:   0%|          | 0/1 [00:00<?, ?it/s]Creating 1 environments: 100%|██████████| 1/1 [00:00<00:00, 82.65it/s]
+[two robots +96.4s] Loading ANYmal policy: C:\Users\USER\Desktop\TAMU\AIRobotics\summer_research\NeuralRobotDynamics-adapted\neural-robot-dynamics\pretrained_models\RL_policies\Anymal\forward_walk\0\nn\AnymalPPO.pth
+build mlp: 37
+RunningMeanStd:  (1,)
+RunningMeanStd:  (37,)
+[two robots +96.4s] apf: navigation=0.1s, policy=0.0166667s, shared frame=0.0166667s
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.00s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.02s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.02s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.03s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.03s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.05s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.05s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.07s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.07s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.08s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.08s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.10s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.10s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.12s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.12s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.13s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.13s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.15s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.15s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.17s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.17s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.18s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.18s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.20s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.20s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.22s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.22s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.23s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.23s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.25s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.25s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.27s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.27s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.28s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.28s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.30s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.30s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.32s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.32s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.33s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.33s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.35s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.35s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.37s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.37s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.38s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.38s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.40s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.40s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.42s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.42s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.43s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.43s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.45s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.45s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.47s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.47s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.48s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.48s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.50s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.50s).
+[two robots +103.3s] apf: t=5.00s, clearance=0.736m
+[two robots +109.2s] apf: t=10.00s, clearance=1.123m
+[two robots +110.1s] apf: fall at 10.733s; saved outputs\apf_ten_scenarios_heading_hold_dwell010\04_oblique_crossing\apf.csv

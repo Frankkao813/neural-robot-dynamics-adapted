@@ -16,8 +16,8 @@ import torch
 import warp as wp
 import yaml
 
-from utils.apf_navigation import (NavigationConfig, anymal_command, apf_vectors,
-                                  body_heading, interval_frames, unicycle_command)
+from utils.apf_navigation import (HeadingHold, NavigationConfig, anymal_command, apf_vectors,
+                                  body_heading, body_tilt, interval_frames, unicycle_command, wrap)
 from utils.run_two_robots import (DEFAULT_CONFIG, DEFAULT_POLICY, TwoRobotSimulation,
                                   load_anymal_config, progress)
 
@@ -40,8 +40,10 @@ class APFSimulation(TwoRobotSimulation):
             raise ValueError("Scenario requires (X,Z,theta) poses and (X,Z) goals")
         if not np.isfinite([*anymal_pose, *unicycle_pose, *self.goals.ravel()]).all():
             raise ValueError("Scenario values must be finite")
-        if mode not in ("apf", "no-repulsion", "constant-offset"):
+        if mode not in ("apf", "no-repulsion", "constant-offset", "fixed-offset"):
             raise ValueError("Unknown navigation mode")
+        if mode == "fixed-offset" and not alone:
+            raise ValueError("fixed-offset requires alone=True")
         warp_cfg = cfg["env"].setdefault("warp_env_cfg", {})
         if warp_cfg.get("task", "forward") != "forward" or warp_cfg.get("obs_type", "dflex") != "dflex":
             raise ValueError("APF runner requires the forward policy with dflex observations")
@@ -69,6 +71,10 @@ class APFSimulation(TwoRobotSimulation):
             self.fields = self.attraction = self.repulsion = np.zeros((2, 2))
             self.coincident = False
             self.policy_reference = None
+            env = self.anymal.env
+            self.heading_hold = (HeadingHold(navigation, env.startup_heading_hold_seconds
+                                             + env.startup_heading_ramp_seconds)
+                                 if navigation.heading_hold or mode == "fixed-offset" else None)
             self.snapshot = self.read_snapshot()
             self.initial_distances = np.linalg.norm(self.goals - self.snapshot["positions"], axis=1)
             self.monitor(check_policy=False)
@@ -94,8 +100,13 @@ class APFSimulation(TwoRobotSimulation):
                 heading_valid.append(False)
         transforms.setflags(write=False)
         positions.setflags(write=False)
+        previous = getattr(self, "snapshot", None)
+        yaw_rate = float("nan")
+        if previous is not None and self.elapsed > previous["time"]:
+            yaw_rate = wrap(headings[0] - previous["headings"][0]) / (self.elapsed - previous["time"])
         return dict(time=self.elapsed, transforms=transforms, positions=positions,
-                    headings=tuple(headings), heading_valid=tuple(heading_valid))
+                    headings=tuple(headings), heading_valid=tuple(heading_valid),
+                    yaw_rate=yaw_rate, tilt=body_tilt(transforms[0]))
 
     def monitor(self, check_policy=True):
         s, c = self.snapshot, self.navigation
@@ -119,20 +130,25 @@ class APFSimulation(TwoRobotSimulation):
         self.fall = (policy_termination or s["transforms"][0, 1] < 0.4
                      or not s["heading_valid"][0])
         self.overlap = self.unicycle_active and self.clearance <= 0.0
+        hold = self.heading_hold
+        if hold is not None:
+            hold.observe(self.elapsed, s["headings"][0], s["yaw_rate"])
         if not np.isfinite(s["transforms"]).all():
             self.reason = "nonfinite_state"
         elif self.overlap:
             self.reason = "footprint_overlap"
         elif self.fall:
             self.reason = "fall"
-        elif self.mode != "constant-offset" and self.reached[0] and (self.reached[1] or not self.unicycle_active):
+        elif self.mode not in ("constant-offset", "fixed-offset") and self.reached[0] and (self.reached[1] or not self.unicycle_active):
             self.reason = "goals_reached"
+        elif hold is not None and hold.timed_out and not (self.mode == "fixed-offset" and hold.settled_once):
+            self.reason = "heading_settle_timeout"
         elif self.frame >= self.timeout_frames:
             self.reason = "timeout"
 
     def navigate(self):
         s, c = self.snapshot, self.navigation
-        if self.mode == "constant-offset":
+        if self.mode in ("constant-offset", "fixed-offset"):
             # Bypass APF entirely for the steering experiment.
             self.fields, self.attraction, self.repulsion = (np.zeros((2, 2)) for _ in range(3))
             self.coincident = False
@@ -141,9 +157,18 @@ class APFSimulation(TwoRobotSimulation):
                 s["positions"], self.goals, c, repel=self.mode == "apf", other_active=self.unicycle_active)
         # Both command conversions consume exactly the same immutable snapshot.
         self.a_command = anymal_command(s["positions"][0], s["headings"][0], self.fields[0], c, self.mode)
+        hold = self.heading_hold
+        if hold is not None:
+            # Latest APF request is still evaluated; rejected requests are never queued.
+            if self.mode != "fixed-offset" or hold.target is None:
+                hold.accept(self.a_command["commanded"], s["time"])
+            self.a_command["commanded"] = hold.target
+            self.a_command["waypoint"] = s["positions"][0] + c.lookahead * np.array(
+                [math.cos(hold.target), math.sin(hold.target)])
         self.u_command = unicycle_command(s["headings"][1], self.fields[1], c,
                                           reached=self.reached[1] or not self.unicycle_active)
-        self.anymal.env.set_moving_waypoint(self.a_command["waypoint"])
+        self.anymal.env.set_moving_waypoint(
+            self.a_command["waypoint"], heading_yaw=None if hold is None else -hold.target)
         self.unicycle.set_commands([[self.u_command["v"], self.u_command["omega"]]])
         self.command_time = s["time"]
 
@@ -181,6 +206,7 @@ class APFSimulation(TwoRobotSimulation):
 
     def record(self, nav_update=False, policy_update=False):
         s, c = self.snapshot, self.navigation
+        hold = self.heading_hold
         row = dict(frame=self.frame, time=self.elapsed, mode=self.mode,
                    unicycle_active=int(self.unicycle_active), nav_update=int(nav_update),
                    policy_update=int(policy_update), command_time=self.command_time,
@@ -189,7 +215,17 @@ class APFSimulation(TwoRobotSimulation):
                    footprint_overlap=int(self.overlap),
                    simulator_robot_contact="not_modeled", fall=int(self.fall),
                    coincident_centers=int(self.coincident), termination=self.reason,
-                   anymal_policy_reference=self.policy_reference)
+                   anymal_policy_reference=self.policy_reference,
+                   anymal_heading_error=None if self.policy_reference is None else wrap(self.policy_reference - s["headings"][0]),
+                   anymal_yaw_rate=s["yaw_rate"], anymal_body_tilt=s["tilt"],
+                   anymal_heading_hold=int(hold is not None),
+                   anymal_held_heading=None if hold is None else hold.target,
+                   anymal_held_error=None if hold is None or hold.target is None else wrap(hold.target - s["headings"][0]),
+                   anymal_heading_settled=int(hold is not None and hold.ready),
+                   anymal_heading_settled_once=int(hold is not None and hold.settled_once),
+                   anymal_heading_accept_count=0 if hold is None else hold.accepted_count,
+                   anymal_heading_stable_seconds=0.0 if hold is None or hold.stable_since is None else self.elapsed - hold.stable_since,
+                   anymal_heading_hold_seconds=0.0 if hold is None or hold.started_at is None else max(0.0, self.elapsed - hold.started_at))
         for i, prefix in enumerate(("anymal", "unicycle")):
             row.update({prefix + "_" + axis: float(s["transforms"][i, j]) for j, axis in enumerate(("x", "y", "z"))})
             row[prefix + "_heading"] = s["headings"][i]
@@ -221,23 +257,34 @@ def main(argv=None):
     parser.add_argument("--rl-cfg", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--playback", type=Path, default=DEFAULT_POLICY)
     parser.add_argument("--device", default="cpu")
-    parser.add_argument("--mode", choices=("apf", "no-repulsion", "constant-offset"), default="apf")
+    parser.add_argument("--mode", choices=("apf", "no-repulsion", "constant-offset", "fixed-offset"), default="apf")
+    hold_options = parser.add_mutually_exclusive_group()
+    hold_options.add_argument("--heading-hold", action="store_true", default=None,
+                              help="Hold absolute heading until error and yaw rate settle (fixed-offset always holds)")
+    hold_options.add_argument("--no-heading-hold", action="store_false", dest="heading_hold")
+    parser.add_argument("--heading-tolerance-degrees", type=float)
+    parser.add_argument("--heading-yaw-rate-degrees", type=float)
+    parser.add_argument("--heading-settle-seconds", type=float)
+    parser.add_argument("--heading-timeout-seconds", type=float)
     parser.add_argument("--compare", action="store_true", help="APF and no-repulsion, identical resets and seeds")
     parser.add_argument("--alone", action="store_true", help="Exclude parked unicycle from navigation and outcomes")
     parser.add_argument("--offset-degrees", type=float)
     parser.add_argument("--timeout", type=float)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
-    if args.mode == "constant-offset" and not args.alone:
-        parser.error("Use --alone with --mode constant-offset to isolate steering")
+    if args.mode in ("constant-offset", "fixed-offset") and not args.alone:
+        parser.error("Use --alone with offset modes to isolate steering")
     if args.compare and (args.alone or args.mode != "apf"):
         parser.error("--compare requires two robots and --mode apf")
     with args.config.open() as source:
         settings = yaml.safe_load(source)
     options = dict(settings.get("navigation", {}))
-    for key in ("offset_degrees", "timeout"):
+    for key in ("offset_degrees", "timeout", "heading_hold", "heading_tolerance_degrees",
+                "heading_yaw_rate_degrees", "heading_settle_seconds", "heading_timeout_seconds"):
         if getattr(args, key) is not None:
             options[key] = getattr(args, key)
+    if args.mode == "fixed-offset":
+        options["heading_hold"] = True
     navigation = NavigationConfig(**options)
     args.output.mkdir(parents=True, exist_ok=False)
     modes = ("apf", "no-repulsion") if args.compare else (args.mode,)

@@ -1,0 +1,436 @@
+{
+  "only_changed_parameter": {
+    "heading_settle_seconds": [
+      0.25,
+      0.1
+    ]
+  },
+  "outcomes": {
+    "original_apf": {
+      "goals_reached": 5,
+      "fall": 4,
+      "timeout": 1
+    },
+    "dwell_025": {
+      "heading_settle_timeout": 9,
+      "footprint_overlap": 1
+    },
+    "dwell_010": {
+      "fall": 2,
+      "goals_reached": 6,
+      "heading_settle_timeout": 1,
+      "footprint_overlap": 1
+    }
+  },
+  "total_simulated_seconds": {
+    "original_apf": 93.01666666666667,
+    "dwell_025": 62.96666666666667,
+    "dwell_010": 92.88333333333334
+  },
+  "cases": [
+    {
+      "id": "01_offset_crossing",
+      "name": "Offset crossing (+Z)",
+      "outcomes": {
+        "original_apf": "goals_reached",
+        "dwell_025": "heading_settle_timeout",
+        "dwell_010": "fall"
+      },
+      "end_times_s": {
+        "original_apf": 10.533333333333333,
+        "dwell_025": 6.5,
+        "dwell_010": 8.4
+      },
+      "accepted_headings": [
+        {
+          "time": 0.0,
+          "heading_radians": 0.0
+        },
+        {
+          "time": 2.4,
+          "heading_radians": 0.022796537374903794
+        },
+        {
+          "time": 3.8,
+          "heading_radians": 0.3196968242108629
+        },
+        {
+          "time": 6.7,
+          "heading_radians": 0.09254038429088843
+        }
+      ],
+      "minimum_surface_clearance_m": 0.4252323150634766,
+      "final_goal_distance_m": 1.8357112780453304
+    },
+    {
+      "id": "02_mirrored_crossing",
+      "name": "Mirrored crossing (-Z)",
+      "outcomes": {
+        "original_apf": "fall",
+        "dwell_025": "heading_settle_timeout",
+        "dwell_010": "goals_reached"
+      },
+      "end_times_s": {
+        "original_apf": 6.916666666666667,
+        "dwell_025": 6.5,
+        "dwell_010": 10.433333333333334
+      },
+      "accepted_headings": [
+        {
+          "time": 0.0,
+          "heading_radians": 0.0
+        },
+        {
+          "time": 2.4,
+          "heading_radians": -0.07374874584737692
+        },
+        {
+          "time": 4.2,
+          "heading_radians": 0.23837849733643188
+        },
+        {
+          "time": 6.1,
+          "heading_radians": -0.028752599952056423
+        },
+        {
+          "time": 9.6,
+          "heading_radians": -0.25292126742748644
+        }
+      ],
+      "minimum_surface_clearance_m": 0.5162259578704834,
+      "final_goal_distance_m": 0.49553312043936126
+    },
+    {
+      "id": "03_rotated_crossing",
+      "name": "Rotated crossing (ANYmal +Z)",
+      "outcomes": {
+        "original_apf": "goals_reached",
+        "dwell_025": "heading_settle_timeout",
+        "dwell_010": "heading_settle_timeout"
+      },
+      "end_times_s": {
+        "original_apf": 10.733333333333333,
+        "dwell_025": 6.5,
+        "dwell_010": 11.3
+      },
+      "accepted_headings": [
+        {
+          "time": 0.0,
+          "heading_radians": 1.5707963267948966
+        },
+        {
+          "time": 2.4,
+          "heading_radians": 1.3541611197263907
+        },
+        {
+          "time": 3.5,
+          "heading_radians": 1.1314313974635355
+        },
+        {
+          "time": 6.3,
+          "heading_radians": 0.914916665455449
+        }
+      ],
+      "minimum_surface_clearance_m": 0.37899055480957033,
+      "final_goal_distance_m": 3.344628394949347
+    },
+    {
+      "id": "04_oblique_crossing",
+      "name": "Oblique crossing (60 degrees)",
+      "outcomes": {
+        "original_apf": "fall",
+        "dwell_025": "heading_settle_timeout",
+        "dwell_010": "fall"
+      },
+      "end_times_s": {
+        "original_apf": 5.133333333333333,
+        "dwell_025": 6.5,
+        "dwell_010": 10.733333333333333
+      },
+      "accepted_headings": [
+        {
+          "time": 0.0,
+          "heading_radians": 0.0
+        },
+        {
+          "time": 2.4,
+          "heading_radians": 0.30702603074864104
+        },
+        {
+          "time": 3.8,
+          "heading_radians": 0.31808920800588764
+        },
+        {
+          "time": 4.7,
+          "heading_radians": 0.6040890682293958
+        },
+        {
+          "time": 5.7,
+          "heading_radians": 0.34239979078354993
+        },
+        {
+          "time": 8.9,
+          "heading_radians": 0.10521610689132394
+        }
+      ],
+      "minimum_surface_clearance_m": 0.5758037805557251,
+      "final_goal_distance_m": 2.31780496799855
+    },
+    {
+      "id": "05_head_on",
+      "name": "Direct head-on",
+      "outcomes": {
+        "original_apf": "fall",
+        "dwell_025": "footprint_overlap",
+        "dwell_010": "footprint_overlap"
+      },
+      "end_times_s": {
+        "original_apf": 8.15,
+        "dwell_025": 4.466666666666667,
+        "dwell_010": 4.583333333333333
+      },
+      "accepted_headings": [
+        {
+          "time": 0.0,
+          "heading_radians": 0.0
+        },
+        {
+          "time": 2.4,
+          "heading_radians": -0.021843054501777225
+        },
+        {
+          "time": 3.8,
+          "heading_radians": 0.2823807905862804
+        }
+      ],
+      "minimum_surface_clearance_m": -0.00863138437271116,
+      "final_goal_distance_m": 4.424397882214222
+    },
+    {
+      "id": "06_offset_head_on",
+      "name": "Offset head-on (1 m lanes)",
+      "outcomes": {
+        "original_apf": "fall",
+        "dwell_025": "heading_settle_timeout",
+        "dwell_010": "goals_reached"
+      },
+      "end_times_s": {
+        "original_apf": 4.95,
+        "dwell_025": 6.5,
+        "dwell_010": 9.75
+      },
+      "accepted_headings": [
+        {
+          "time": 0.0,
+          "heading_radians": 0.0
+        },
+        {
+          "time": 2.4,
+          "heading_radians": -0.02182350656302124
+        },
+        {
+          "time": 3.8,
+          "heading_radians": -0.2405381324268306
+        },
+        {
+          "time": 7.3,
+          "heading_radians": 0.06301644998008346
+        },
+        {
+          "time": 9.2,
+          "heading_radians": 0.3734862674264659
+        }
+      ],
+      "minimum_surface_clearance_m": 0.3690741300582886,
+      "final_goal_distance_m": 0.4969356745730888
+    },
+    {
+      "id": "07_overtaking",
+      "name": "Unicycle approaching from behind",
+      "outcomes": {
+        "original_apf": "goals_reached",
+        "dwell_025": "heading_settle_timeout",
+        "dwell_010": "goals_reached"
+      },
+      "end_times_s": {
+        "original_apf": 9.283333333333333,
+        "dwell_025": 6.5,
+        "dwell_010": 9.95
+      },
+      "accepted_headings": [
+        {
+          "time": 0.0,
+          "heading_radians": -0.013210807259882513
+        },
+        {
+          "time": 2.4,
+          "heading_radians": -0.1778789433858341
+        },
+        {
+          "time": 3.4,
+          "heading_radians": -0.21849198007221077
+        },
+        {
+          "time": 4.2,
+          "heading_radians": -0.12369879922703539
+        },
+        {
+          "time": 4.9,
+          "heading_radians": -0.09080342968450268
+        },
+        {
+          "time": 5.3,
+          "heading_radians": -0.09797713590889527
+        },
+        {
+          "time": 6.5,
+          "heading_radians": -0.15845980599972323
+        },
+        {
+          "time": 8.4,
+          "heading_radians": 0.14416424252941168
+        }
+      ],
+      "minimum_surface_clearance_m": 0.8096397161483765,
+      "final_goal_distance_m": 0.4929333894897008
+    },
+    {
+      "id": "08_parallel",
+      "name": "Parallel travel (2 m lanes)",
+      "outcomes": {
+        "original_apf": "goals_reached",
+        "dwell_025": "heading_settle_timeout",
+        "dwell_010": "goals_reached"
+      },
+      "end_times_s": {
+        "original_apf": 9.066666666666666,
+        "dwell_025": 6.5,
+        "dwell_010": 9.0
+      },
+      "accepted_headings": [
+        {
+          "time": 0.0,
+          "heading_radians": -0.06873862633507956
+        },
+        {
+          "time": 2.6,
+          "heading_radians": -0.056967181453512566
+        },
+        {
+          "time": 3.0,
+          "heading_radians": -0.041627263188253945
+        },
+        {
+          "time": 4.4,
+          "heading_radians": -0.03922554925260052
+        },
+        {
+          "time": 5.0,
+          "heading_radians": -0.03211214860774023
+        },
+        {
+          "time": 5.6,
+          "heading_radians": -0.029330931791453446
+        },
+        {
+          "time": 6.2,
+          "heading_radians": -0.02966650429402128
+        },
+        {
+          "time": 6.8,
+          "heading_radians": -0.028604824468552607
+        },
+        {
+          "time": 7.3999999999999995,
+          "heading_radians": -0.038600862832683686
+        },
+        {
+          "time": 8.0,
+          "heading_radians": -0.11622081224566058
+        }
+      ],
+      "minimum_surface_clearance_m": 1.135114574432373,
+      "final_goal_distance_m": 0.4982673815078364
+    },
+    {
+      "id": "09_converging",
+      "name": "Converging routes",
+      "outcomes": {
+        "original_apf": "timeout",
+        "dwell_025": "heading_settle_timeout",
+        "dwell_010": "goals_reached"
+      },
+      "end_times_s": {
+        "original_apf": 20.0,
+        "dwell_025": 6.5,
+        "dwell_010": 9.683333333333334
+      },
+      "accepted_headings": [
+        {
+          "time": 0.0,
+          "heading_radians": 0.18534794999569476
+        },
+        {
+          "time": 2.4,
+          "heading_radians": 0.16397111094219488
+        },
+        {
+          "time": 3.8,
+          "heading_radians": 0.150852105745252
+        },
+        {
+          "time": 5.0,
+          "heading_radians": 0.12521851416985222
+        },
+        {
+          "time": 6.2,
+          "heading_radians": 0.07500825054512751
+        },
+        {
+          "time": 8.0,
+          "heading_radians": -0.14385298741238456
+        }
+      ],
+      "minimum_surface_clearance_m": 0.8640487432479859,
+      "final_goal_distance_m": 0.49675872143432703
+    },
+    {
+      "id": "10_diverging",
+      "name": "Diverging routes",
+      "outcomes": {
+        "original_apf": "goals_reached",
+        "dwell_025": "heading_settle_timeout",
+        "dwell_010": "goals_reached"
+      },
+      "end_times_s": {
+        "original_apf": 8.25,
+        "dwell_025": 6.5,
+        "dwell_010": 9.05
+      },
+      "accepted_headings": [
+        {
+          "time": 0.0,
+          "heading_radians": -0.5727976605515428
+        },
+        {
+          "time": 4.1,
+          "heading_radians": -0.2763738003688762
+        },
+        {
+          "time": 7.5,
+          "heading_radians": -0.11297584874108024
+        },
+        {
+          "time": 8.4,
+          "heading_radians": -0.09338076852208618
+        },
+        {
+          "time": 9.0,
+          "heading_radians": -0.1016084606038147
+        }
+      ],
+      "minimum_surface_clearance_m": 0.65,
+      "final_goal_distance_m": 0.49558215131817324
+    }
+  ]
+}

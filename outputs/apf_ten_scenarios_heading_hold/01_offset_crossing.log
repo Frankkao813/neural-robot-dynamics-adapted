@@ -1,0 +1,88 @@
+[two robots +12.3s] Creating ANYmal with ground-truth dynamics
+[96m [NeuralEnvironment] Creating abstract contact environment: AnymalJointPositionControl. [0m
+Module warp.sim.inertia a99dfe2 load on device 'cpu' took 81.04 ms  (cached)
+Creating 1 environments:   0%|          | 0/1 [00:00<?, ?it/s]Creating 1 environments: 100%|██████████| 1/1 [00:00<00:00, 21.41it/s]
+Module warp.sim.collide 3ea937a load on device 'cpu' took 5.05 ms  (cached)
+Module warp.sim.integrator_featherstone 19521fe load on device 'cpu' took 3.22 ms  (cached)
+Module envs.abstract_contact_environment bd91796 load on device 'cpu' took 1.92 ms  (cached)
+Module integrators.integrator_neural 51ffa67 load on device 'cpu' took 2.35 ms  (cached)
+[91m [NeuralEnvironment] Created a DUMMY Neural Integrator. [0m
+[two robots +23.5s] Creating unicycle
+Creating 1 environments:   0%|          | 0/1 [00:00<?, ?it/s]Creating 1 environments: 100%|██████████| 1/1 [00:00<00:00, 131.82it/s]
+Module warp.sim.articulation cbe6b6a load on device 'cpu' took 12.49 ms  (cached)
+Module envs.warp_sim_envs.environment 3da03fd load on device 'cpu' took 6.69 ms  (cached)
+Module envs.warp_sim_envs.env_unicycle 4891b91 load on device 'cpu' took 11.66 ms  (cached)
+[two robots +23.6s] Loading ANYmal policy: C:\Users\USER\Desktop\TAMU\AIRobotics\summer_research\NeuralRobotDynamics-adapted\neural-robot-dynamics\pretrained_models\RL_policies\Anymal\forward_walk\0\nn\AnymalPPO.pth
+C:\Users\USER\miniconda3\envs\nerd\lib\site-packages\gym\spaces\box.py:84: UserWarning: [33mWARN: Box bound precision lowered by casting to float32[0m
+  logger.warn(f"Box bound precision lowered by casting to {self.dtype}")
+build mlp: 37
+RunningMeanStd:  (1,)
+RunningMeanStd:  (37,)
+Module envs.warp_sim_envs.env_anymal aaabce5 load on device 'cpu' took 2.59 ms  (cached)
+Module utils.warp_utils 4f559ff load on device 'cpu' took 1.65 ms  (cached)
+[two robots +23.8s] apf: navigation=0.1s, policy=0.0166667s, shared frame=0.0166667s
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.00s).
+Module envs.warp_sim_envs.env_anymal_joint_position_control b0e7bfe load on device 'cpu' took 2.00 ms  (cached)
+Module warp.sim.integrator_euler b69e3f1 load on device 'cpu' took 3.85 ms  (cached)
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.02s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.02s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.03s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.03s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.05s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.05s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.07s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.07s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.08s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.08s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.10s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.10s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.12s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.12s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.13s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.13s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.15s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.15s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.17s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.17s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.18s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.18s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.20s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.20s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.22s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.22s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.23s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.23s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.25s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.25s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.27s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.27s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.28s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.28s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.30s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.30s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.32s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.32s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.33s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.33s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.35s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.35s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.37s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.37s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.38s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.38s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.40s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.40s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.42s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.42s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.43s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.43s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.45s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.45s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.47s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.47s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.48s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.48s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.50s).
+[AnyMAL] Holding initial heading for 0.50s (elapsed 0.50s).
+[two robots +30.2s] apf: t=5.00s, clearance=0.596m
+[two robots +32.2s] apf: heading_settle_timeout at 6.500s; saved outputs\apf_ten_scenarios_heading_hold\01_offset_crossing\apf.csv
